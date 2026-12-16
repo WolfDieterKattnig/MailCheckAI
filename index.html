@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MailCheckAI – Add-in &amp; Hosting</title>
+<style>
+  body { margin: 0; background: #141420; color: #EDEDF2; font-family: "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 720px; margin: 40px auto; padding: 0 20px; line-height: 1.6; }
+  h1 { font-size: 22px; }
+  code, a.code { background: #26263A; border: 1px solid #3A3A55; border-radius: 6px; padding: 2px 8px;
+                 font-family: Consolas, monospace; font-size: 13px; color: #9A9AB0; word-break: break-all; }
+  a { color: #8C9EFF; }
+  .card { background: #1E1E2E; border: 1px solid #3A3A55; border-radius: 10px; padding: 16px 20px; margin: 16px 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>&#128737; MailCheckAI</h1>
+  <p>Statische Hosting-Fläche für das Outlook-Add-in und die Dokumentation.</p>
+
+  <div class="card">
+    <strong>Outlook-Add-in Manifest (fürs Sideloaden)</strong><br>
+    <a class="code" href="extensions/outlook-plugin/manifest.xml">extensions/outlook-plugin/manifest.xml</a><br><br>
+    Voll-URL:
+    <a class="code" href="https://wolfdieterkattnig.github.io/MailCheckAI/extensions/outlook-plugin/manifest.xml">https://wolfdieterkattnig.github.io/MailCheckAI/extensions/outlook-plugin/manifest.xml</a>
+  </div>
+
+  <div class="card">
+    <strong>Dokumentation</strong>:
+    <a href="README.md">README</a> ·
+    <a href="extensions/outlook-plugin/README.md">Outlook-Add-in README</a>
+  </div>
+
+  <div class="card">
+    <strong>Hinweis:</strong> Das Add-in sendet die geprüfte Mail ausschließlich an
+    <code>http://127.0.0.1:8478</code> – also an die lokal laufende MailCheckAI-App.
+    Diese Seite hostet nur Manifest und Pane.
+  </div>
+</main>
+</body>
+</html>

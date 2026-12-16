@@ -40,7 +40,7 @@
   <FormSettings>
     <Form xsi:type="ItemRead">
       <DesktopSettings>
-        <SourceLocation DefaultValue="https://localhost:8443/pane.html"/>
+        <SourceLocation DefaultValue="https://wolfdieterkattnig.github.io/MailCheckAI/extensions/outlook-plugin/pane.html"/>
         <RequestedHeight>420</RequestedHeight>
       </DesktopSettings>
     </Form>
