@@ -185,6 +185,11 @@ Nachrichten auf Desktop-Programme. Drei Wege, trotzdem schnell zu prüfen:
    anzeigt. Benötigt HTTPS-Hosting des Manifests (Details im Plugin-README).
 3. **Lokale API direkt**: eigene Skripte/Regeln können Mails per HTTP übergeben.
 
+**Office 2019 / klassisches Outlook:** dort gibt es zusätzlich
+`extensions/outlook-vba/` – Drag & Drop funktioniert im klassischen Outlook
+grundsätzlich, und ein VBA-Makro bzw. PowerShell-Skript übergibt offene oder
+markierte Mails per Klick an die App (kein Sideload/Trust-Center nötig).
+
 ### Lokale API (nur 127.0.0.1)
 
 ```bash
