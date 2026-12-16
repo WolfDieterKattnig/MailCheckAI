@@ -1,0 +1,37 @@
+{
+  "_kommentar": "Machine-Wide-Konfiguration für IT-Administratoren. Datei nach C:\\ProgramData\\MailCheckAI\\config.json kopieren. Nutzerkonfigurations überschreiben diese Werte NICHT, aber leere Nutzerfelder fallen darauf zurück.",
+
+  "Llm": {
+    "Endpoint": "https://api.openai.com/v1/chat/completions",
+    "ApiKey": "sk-...HIER-EINTRAGEN...",
+    "Model": "gpt-4o-mini",
+    "TimeoutSeconds": 90,
+    "Enabled": true
+  },
+
+  "Sender": {
+    "Mode": "Mapi",
+    "Smtp": {
+      "Host": "smtp.firma.de",
+      "Port": 587,
+      "UseSsl": true,
+      "User": "mailcheck@firma.de",
+      "Password": "HIER-EINTRAGEN",
+      "From": "mailcheck@firma.de"
+    }
+  },
+
+  "Admin": {
+    "Recipient": "it-admin@firma.de",
+    "AutoSendLevel": 1,
+    "AttachOriginal": true,
+    "AdviseDelete": true
+  },
+
+  "Threat": {
+    "HighThreshold": 80,
+    "MediumThreshold": 40,
+    "LowThreshold": 10,
+    "TrustedDomains": ["firma.de"]
+  }
+}

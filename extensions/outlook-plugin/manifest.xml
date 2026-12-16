@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  MailCheckAI Outlook-Add-in (Taskpane).
+  Struktur angelehnt an das offizielle Microsoft-Sample
+  "outlook-spam-reporting" (OfficeDev/Office-Add-in-samples).
+
+  WICHTIG fuer den Betrieb:
+  - SourceLocation (unten) und SourceLocation in pane.html-Hosting:
+    manifest.xml UND pane.html muessen per HTTPS erreichbar sein
+    (z. B. GitHub Pages, eigener Webserver, ngrok).
+  - SourceLocation anpassen: https://DEINE-DOMAOENE/pane.html
+-->
+<OfficeApp
+          xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:type="MailApp">
+
+  <Id>7b2f6a1e-9c3d-4e8f-a5b1-2d8c4f6e9a01</Id>
+  <Version>1.0.0.0</Version>
+  <ProviderName>MailCheckAI</ProviderName>
+  <DefaultLocale>de-DE</DefaultLocale>
+  <DisplayName DefaultValue="MailCheckAI – Mail-Prüfer"/>
+  <Description DefaultValue="Prüft die geöffnete E-Mail auf Phishing, Spam, Malware und gefährliche Links und meldet Risiken an den IT-Admin."/>
+  <SupportUrl DefaultValue="https://github.com/mailcheckai/mailcheckai"/>
+
+  <AppDomains>
+    <AppDomain>http://127.0.0.1:8478</AppDomain>
+  </AppDomains>
+
+  <Hosts>
+    <Host Name="Mailbox"/>
+  </Hosts>
+
+  <Requirements>
+    <Sets>
+      <Set Name="Mailbox" MinVersion="1.5"/>
+    </Sets>
+  </Requirements>
+
+  <FormSettings>
+    <Form xsi:type="ItemRead">
+      <DesktopSettings>
+        <SourceLocation DefaultValue="https://localhost:8443/pane.html"/>
+        <RequestedHeight>420</RequestedHeight>
+      </DesktopSettings>
+    </Form>
+  </FormSettings>
+
+  <Permissions>ReadItem</Permissions>
+
+  <Rule xsi:type="RuleCollection" Mode="Or">
+    <Rule xsi:type="ItemIs" ItemType="Message" FormType="Read"/>
+  </Rule>
+
+</OfficeApp>

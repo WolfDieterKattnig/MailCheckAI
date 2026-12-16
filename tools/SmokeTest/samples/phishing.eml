@@ -1,0 +1,15 @@
+From: "Microsoft Sicherheit" <security@microsoft-verify-account.xyz>
+Reply-To: harvest@evil-collector.ru
+To: max.mustermann@example.com
+Subject: WICHTIG: Ihr Konto wird sofort gesperrt -verifizieren Sie jetzt
+Date: Mon, 15 Dec 2025 09:30:00 +0100
+Message-ID: <phishing-12345@evil>
+MIME-Version: 1.0
+Content-Type: text/html; charset=utf-8
+
+<html><body>
+Sehr geehrter Kunde,<br>
+Ihr Microsoft Konto wird heute <b>gesperrt</b>! Bitte sofort handeln und
+Ihr Passwort hier bestaetigen: <a href="http://192.168.4.22/login?ref=microsoft">https://microsoft.secure-login-verify.xyz/account?user=max</a><br>
+Andernfalls verlieren Sie alle Daten.
+</body></html>

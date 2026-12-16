@@ -1,0 +1,13 @@
+# Build-Artefakte
+bin/
+obj/
+dist/
+*.user
+*.suo
+
+# Lokale Konfiguration mit Echtdaten (lebt unter %AppData%\MailCheckAI bzw. C:\ProgramData)
+config.local.json
+
+# Sonstiges
+Thumbs.db
+.vs/

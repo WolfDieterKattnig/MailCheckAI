@@ -1,0 +1,312 @@
+<Window x:Class="MailCheckAI.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="MailCheckAI – KI-gestuetzter E-Mail-Schutz"
+        Height="760" Width="1150" MinHeight="600" MinWidth="900"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgDark}"
+        AllowDrop="True"
+        Drop="Window_Drop" DragOver="Window_DragOver">
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- ================= Header ================= -->
+        <Grid Grid.Row="0" Margin="4,0,4,14">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="&#xE730;" FontFamily="Segoe MDL2 Assets" FontSize="28"
+                           Foreground="{StaticResource Accent}" VerticalAlignment="Center"/>
+                <StackPanel Margin="12,0,0,0">
+                    <TextBlock Text="MailCheckAI" FontSize="22" FontWeight="Bold"/>
+                    <TextBlock Text="KI-Diagnose für Spam, Phishing, Malware und bosaertige Links"
+                               FontSize="12" Foreground="{StaticResource TextDim}"/>
+                </StackPanel>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="BtnSettings" Style="{StaticResource GhostButton}" Click="BtnSettings_Click"
+                        Margin="0,0,8,0" ToolTip="Einstellungen (KI, Mailversand, Admin)">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" Margin="0,0,8,0"/>
+                        <TextBlock Text="Einstellungen"/>
+                    </StackPanel>
+                </Button>
+                <Button x:Name="BtnPickFile" Click="BtnPickFile_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE8E5;" FontFamily="Segoe MDL2 Assets" Margin="0,0,8,0"/>
+                        <TextBlock Text="E-Mail-Datei wählen (.eml / .msg)"/>
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- ================= Main ================= -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="330"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Linke Seite: Dropzone + Verlauf -->
+            <Grid Grid.Column="0" Margin="0,0,12,0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <Border Grid.Row="0" x:Name="DropZone" Background="{StaticResource BgPanel}"
+                        CornerRadius="12" Padding="24" BorderBrush="{StaticResource BorderSoft}"
+                        BorderThickness="2" Margin="0,0,0,12">
+                    <StackPanel HorizontalAlignment="Center">
+                        <TextBlock x:Name="DropIcon" Text="&#xE898;" FontFamily="Segoe MDL2 Assets" FontSize="52"
+                                   HorizontalAlignment="Center" Foreground="{StaticResource Accent}"/>
+                        <TextBlock Text="E-Mail hierher ziehen" FontSize="17" FontWeight="SemiBold"
+                                   HorizontalAlignment="Center" Margin="0,14,0,4"/>
+                        <TextBlock Text=".eml, .msg, .mime – oder per Drag &amp; Drop auf das App-Icon"
+                                   FontSize="12" Foreground="{StaticResource TextDim}"
+                                   HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center"/>
+                        <TextBlock x:Name="DropHint" Text="" FontSize="12" Foreground="{StaticResource RiskLow}"
+                                   HorizontalAlignment="Center" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Row="1" Background="{StaticResource BgPanel}" CornerRadius="12" Padding="14">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Top" Text="Verlauf" FontSize="14" FontWeight="SemiBold" Margin="2,0,0,8"/>
+                        <ListBox x:Name="HistoryList" Background="Transparent" BorderThickness="0"
+                                 Foreground="{StaticResource TextMain}" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                 MouseDoubleClick="HistoryList_MouseDoubleClick">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal" Margin="2,4">
+                                        <Ellipse Width="10" Height="10" VerticalAlignment="Center" Fill="{Binding Brush}"/>
+                                        <TextBlock Text="{Binding Display}" Margin="8,0,0,0" FontSize="12"
+                                                   TextTrimming="CharacterEllipsis" MaxWidth="240"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </DockPanel>
+                </Border>
+            </Grid>
+
+            <!-- Rechte Seite: Ergebnis -->
+            <Border Grid.Column="1" Background="{StaticResource BgPanel}" CornerRadius="12" Padding="20">
+                <Grid>
+                    <!-- Placeholder -->
+                    <StackPanel x:Name="Placeholder" VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <TextBlock Text="&#xE715;" FontFamily="Segoe MDL2 Assets" FontSize="60"
+                                   Foreground="{StaticResource TextDim}" HorizontalAlignment="Center"/>
+                        <TextBlock Text="Noch keine Pruefung" FontSize="18" Margin="0,12,0,4"
+                                   HorizontalAlignment="Center" Foreground="{StaticResource TextDim}"/>
+                        <TextBlock Text="Ziehen Sie eine E-Mail-Datei auf dieses Fenster – die KI-Analyse startet automatisch."
+                                   FontSize="12" Foreground="{StaticResource TextDim}" HorizontalAlignment="Center"/>
+                    </StackPanel>
+
+                    <!-- Analyse laeuft -->
+                    <StackPanel x:Name="AnalyzingPanel" Visibility="Collapsed" VerticalAlignment="Center"
+                                HorizontalAlignment="Center">
+                        <TextBlock Text="&#xE895;" FontFamily="Segoe MDL2 Assets" FontSize="52"
+                                   Foreground="{StaticResource Accent}" HorizontalAlignment="Center">
+                            <TextBlock.RenderTransform>
+                                <RotateTransform x:Name="SpinTransform" CenterX="26" CenterY="26"/>
+                            </TextBlock.RenderTransform>
+                        </TextBlock>
+                        <TextBlock x:Name="AnalyzingText" Text="Analysiere ..." FontSize="16" Margin="0,14,0,4"
+                                   HorizontalAlignment="Center"/>
+                        <TextBlock x:Name="AnalyzingFile" Text="" FontSize="12" Foreground="{StaticResource TextDim}"
+                                   HorizontalAlignment="Center"/>
+                    </StackPanel>
+
+                    <!-- Ergebnis -->
+                    <ScrollViewer x:Name="ResultScroll" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <!-- Risiko-Banner -->
+                            <Border x:Name="RiskBanner" CornerRadius="12" Padding="20,16" Margin="0,0,0,14">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="RiskIcon" Grid.Column="0" FontFamily="Segoe MDL2 Assets"
+                                               FontSize="40" VerticalAlignment="Center" Margin="0,0,16,0"/>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock x:Name="RiskLabel" FontSize="22" FontWeight="Bold"/>
+                                        <TextBlock x:Name="RiskSub" FontSize="12" Opacity="0.9" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right">
+                                        <TextBlock x:Name="ScoreText" FontSize="34" FontWeight="Bold" HorizontalAlignment="Right"/>
+                                        <TextBlock Text="von 100 Punkten" FontSize="11" Opacity="0.85" HorizontalAlignment="Right"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <!-- Score-Balken -->
+                            <Border Background="{StaticResource BgCard}" CornerRadius="8" Padding="14,12" Margin="0,0,0,14">
+                                <StackPanel>
+                                    <Grid>
+                                        <TextBlock Text="Gefahren-Score" FontSize="12" Foreground="{StaticResource TextDim}"/>
+                                        <TextBlock x:Name="ScoreSource" FontSize="12" Foreground="{StaticResource TextDim}"
+                                                   HorizontalAlignment="Right"/>
+                                    </Grid>
+                                    <Border Background="#12121E" CornerRadius="5" Height="12" Margin="0,8,0,0">
+                                        <ProgressBar x:Name="ScoreBar" Height="12" Maximum="100" Value="0"
+                                                     Background="Transparent" BorderThickness="0" Foreground="{StaticResource RiskNone}"/>
+                                    </Border>
+                                    <Grid Margin="0,4,0,0">
+                                        <TextBlock Text="0" FontSize="10" Foreground="{StaticResource TextDim}"/>
+                                        <TextBlock Text="100" FontSize="10" Foreground="{StaticResource TextDim}" HorizontalAlignment="Right"/>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- E-Mail-Info -->
+                            <Border Background="{StaticResource BgCard}" CornerRadius="8" Padding="14" Margin="0,0,0,14">
+                                <StackPanel>
+                                    <TextBlock Text="Geprüfte E-Mail" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                                    <UniformGrid Columns="2">
+                                        <StackPanel Margin="0,2">
+                                            <TextBlock Text="Von" FontSize="11" Foreground="{StaticResource TextDim}"/>
+                                            <TextBlock x:Name="InfoFrom" FontSize="12" TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                        <StackPanel Margin="0,2">
+                                            <TextBlock Text="Datum" FontSize="11" Foreground="{StaticResource TextDim}"/>
+                                            <TextBlock x:Name="InfoDate" FontSize="12"/>
+                                        </StackPanel>
+                                        <StackPanel Margin="0,2" Grid.ColumnSpan="2">
+                                            <TextBlock Text="Betreff" FontSize="11" Foreground="{StaticResource TextDim}"/>
+                                            <TextBlock x:Name="InfoSubject" FontSize="12" TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                        <StackPanel Margin="0,2" Grid.ColumnSpan="2">
+                                            <TextBlock Text="Anhänge / Links" FontSize="11" Foreground="{StaticResource TextDim}"/>
+                                            <TextBlock x:Name="InfoExtras" FontSize="12" TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                    </UniformGrid>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Zusammenfassung -->
+                            <Border Background="{StaticResource BgCard}" CornerRadius="8" Padding="14" Margin="0,0,0,14">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                        <TextBlock Text="&#xE730;" FontFamily="Segoe MDL2 Assets" FontSize="14"
+                                                   Foreground="{StaticResource Accent}" Margin="0,0,8,0"/>
+                                        <TextBlock Text="KI-Einschaetzung" FontSize="13" FontWeight="SemiBold"/>
+                                    </StackPanel>
+                                    <TextBlock x:Name="SummaryText" FontSize="13" TextWrapping="Wrap" LineHeight="20"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Befunde -->
+                            <Border Background="{StaticResource BgCard}" CornerRadius="8" Padding="14" Margin="0,0,0,14"
+                                    x:Name="FindingsCard">
+                                <StackPanel>
+                                    <TextBlock Text="Befunde – warum ist die Mail unsafe?" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                                    <ItemsControl x:Name="FindingsList">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Background="#1A1A2A" CornerRadius="6" Padding="10,8" Margin="0,0,0,6">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <Border Grid.Column="0" Background="{StaticResource Accent}" CornerRadius="4"
+                                                                Padding="8,2" VerticalAlignment="Top" Margin="0,0,10,0">
+                                                            <TextBlock Text="{Binding Category}" FontSize="11" Foreground="White"/>
+                                                        </Border>
+                                                        <TextBlock Grid.Column="1" Text="{Binding Description}" FontSize="12"
+                                                                   TextWrapping="Wrap" VerticalAlignment="Center"/>
+                                                        <TextBlock Grid.Column="2" Text="{Binding WeightLabel}" FontSize="11"
+                                                                   Foreground="{StaticResource RiskMedium}" Margin="10,0,0,0"
+                                                                   VerticalAlignment="Center"/>
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Tipps + Massnahmen -->
+                            <Grid Margin="0,0,0,14">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="12"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Grid.Column="0" Background="{StaticResource BgCard}" CornerRadius="8" Padding="14">
+                                    <StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                            <TextBlock Text="&#xE946;" FontFamily="Segoe MDL2 Assets" FontSize="14"
+                                                       Foreground="{StaticResource RiskLow}" Margin="0,0,8,0"/>
+                                            <TextBlock Text="Tips für den Umgang" FontSize="13" FontWeight="SemiBold"/>
+                                        </StackPanel>
+                                        <ItemsControl x:Name="TipsList">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock Text="{Binding}" FontSize="12" TextWrapping="Wrap"
+                                                               Margin="0,0,0,6" Foreground="{StaticResource TextMain}"/>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </Border>
+                                <Border Grid.Column="2" Background="{StaticResource BgCard}" CornerRadius="8" Padding="14">
+                                    <StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                            <TextBlock Text="&#xE73E;" FontFamily="Segoe MDL2 Assets" FontSize="14"
+                                                       Foreground="{StaticResource RiskNone}" Margin="0,0,8,0"/>
+                                            <TextBlock Text="Massnahmen" FontSize="13" FontWeight="SemiBold"/>
+                                        </StackPanel>
+                                        <ItemsControl x:Name="ActionsList">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock Text="{Binding}" FontSize="12" TextWrapping="Wrap"
+                                                               Margin="0,0,0,6" Foreground="{StaticResource TextMain}"/>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+
+                            <!-- Aktionen -->
+                            <Border x:Name="AdminActionCard" Background="{StaticResource BgCard}" CornerRadius="8"
+                                    Padding="14" Margin="0,0,0,10">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="AdminActionText" Grid.Column="0" FontSize="12"
+                                               Foreground="{StaticResource TextDim}" VerticalAlignment="Center"
+                                               TextWrapping="Wrap" Margin="0,0,12,0"/>
+                                    <Button x:Name="BtnSendAdmin" Grid.Column="1" Click="BtnSendAdmin_Click"
+                                            Background="{StaticResource RiskHigh}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="&#xE724;" FontFamily="Segoe MDL2 Assets" Margin="0,0,8,0"/>
+                                            <TextBlock Text="An IT-Admin senden"/>
+                                        </StackPanel>
+                                    </Button>
+                                </Grid>
+                            </Border>
+
+                            <TextBlock x:Name="SendStatusText" FontSize="12" Margin="2,0,2,10" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- ================= Statusleiste ================= -->
+        <Border Grid.Row="2" Margin="4,12,4,0">
+            <TextBlock x:Name="StatusText" FontSize="12" Foreground="{StaticResource TextDim}" Text="Bereit."/>
+        </Border>
+    </Grid>
+</Window>

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MailCheckAI</title>
+<script src="https://appsforoffice.microsoft.com/lib/1.1/hosted/office.js"></script>
+<style>
+  :root {
+    --bg: #141420; --panel: #1E1E2E; --card: #26263A; --border: #3A3A55;
+    --text: #EDEDF2; --dim: #9A9AB0; --accent: #5C6BC0;
+    --red: #EF5350; --orange: #FFA726; --yellow: #FFEE58; --green: #66BB6A;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 12px; background: var(--bg); color: var(--text);
+    font-family: "Segoe UI", system-ui, sans-serif; font-size: 13px;
+  }
+  header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  header .logo {
+    width: 26px; height: 26px; border-radius: 6px; background: var(--accent);
+    display: flex; align-items: center; justify-content: center; font-size: 14px;
+  }
+  header h1 { font-size: 14px; margin: 0; font-weight: 600; }
+  header .sub { color: var(--dim); font-size: 11px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 12px; margin-bottom: 10px;
+  }
+  #scoreRow { display: flex; align-items: center; gap: 10px; }
+  #scoreBadge {
+    min-width: 54px; text-align: center; font-size: 20px; font-weight: 700;
+    border-radius: 8px; padding: 6px 8px; background: var(--panel); color: var(--dim);
+  }
+  #catLabel { font-size: 13px; font-weight: 600; }
+  #summary { color: var(--text); line-height: 1.45; white-space: pre-wrap; }
+  h2 { font-size: 12px; margin: 0 0 6px; color: var(--dim); text-transform: uppercase; letter-spacing: .4px; }
+  ul { margin: 0; padding-left: 16px; }
+  li { margin-bottom: 4px; line-height: 1.4; }
+  li .pts { color: var(--dim); font-size: 11px; }
+  button {
+    background: var(--accent); color: #fff; border: 0; border-radius: 6px;
+    padding: 7px 14px; font-size: 13px; cursor: pointer; font-family: inherit;
+  }
+  button:hover { filter: brightness(1.1); }
+  button:disabled { opacity: .5; cursor: default; }
+  #status { color: var(--dim); font-size: 12px; margin-top: 8px; }
+  #error { display: none; border-color: var(--red); color: var(--red); }
+  .hint { color: var(--dim); font-size: 11px; line-height: 1.45; margin-top: 8px; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">&#128737;</div>
+  <div>
+    <h1>MailCheckAI</h1>
+    <div class="sub">Phishing-, Spam- &amp; Malware-Prüfung</div>
+  </div>
+</header>
+
+<div class="card" id="error"></div>
+
+<div class="card hidden" id="resultCard">
+  <div id="scoreRow">
+    <div id="scoreBadge">–</div>
+    <div id="catLabel"></div>
+  </div>
+</div>
+
+<div class="card hidden" id="summaryCard"><h2>Einschätzung</h2><div id="summary"></div></div>
+<div class="card hidden" id="findingsCard"><h2>Befunde</h2><ul id="findings"></ul></div>
+<div class="card hidden" id="tipsCard"><h2>Tipps</h2><ul id="tips"></ul></div>
+
+<div class="card">
+  <button id="btnCheck">Jetzt prüfen</button>
+  <div id="status">Bereit.</div>
+  <div class="hint">
+    Die Mail wird lokal auf 127.0.0.1:8478 an die MailCheckAI-App übertragen und dort
+    ausgewertet – keine Cloud, keine Datenabflüsse. Anhänge werden aus Sicherheitsgründen
+    von Outlook nicht mit übergeben; Dateiname und -typ schon.
+  </div>
+</div>
+
+<script>
+const API = "http://127.0.0.1:8478/analyze";
+
+const $ = (id) => document.getElementById(id);
+const CAT_COLOR = { High: "var(--red)", Medium: "var(--orange)", Low: "var(--yellow)", None: "var(--green)" };
+
+function showError(msg) {
+  const box = $("error");
+  box.style.display = "block";
+  box.textContent = msg;
+}
+
+function setStatus(msg) { $("status").textContent = msg; }
+
+function render(r) {
+  $("error").style.display = "none";
+  $("resultCard").classList.remove("hidden");
+  $("scoreBadge").textContent = r.score;
+  $("scoreBadge").style.color = CAT_COLOR[r.category] || "var(--dim)";
+  $("catLabel").textContent = r.categoryLabel || r.category;
+  $("catLabel").style.color = CAT_COLOR[r.category] || "var(--text)";
+
+  $("summaryCard").classList.remove("hidden");
+  $("summary").textContent = r.summary || "";
+
+  const fl = $("findings");
+  fl.innerHTML = "";
+  (r.findings || []).forEach((f) => {
+    const li = document.createElement("li");
+    li.textContent = f.description || f.category;
+    const pts = document.createElement("span");
+    pts.className = "pts";
+    pts.textContent = "  (" + (f.weight >= 0 ? "+" : "") + f.weight + ")";
+    li.appendChild(pts);
+    fl.appendChild(li);
+  });
+  $("findingsCard").classList.toggle("hidden", (r.findings || []).length === 0);
+
+  const tl = $("tips");
+  tl.innerHTML = "";
+  (r.tips || []).forEach((t) => {
+    const li = document.createElement("li");
+    li.textContent = t;
+    tl.appendChild(li);
+  });
+  $("tipsCard").classList.toggle("hidden", (r.tips || []).length === 0);
+}
+
+// ---- MIME aus dem aktuellen Outlook-Item bauen -------------------------
+
+function headerList(headers) {
+  // Outlook liefert [{header, value}] oder strings – beides abfangen.
+  return (headers || []).map((h) => {
+    if (typeof h === "string") return h;
+    if (h && h.header && h.value) return h.header + ": " + h.value;
+    return "";
+  }).filter(Boolean);
+}
+
+async function collectHeaders() {
+  return new Promise((resolve) => {
+    const item = Office.context.mailbox.item;
+    if (item && item.getInternetMessageHeaders) {
+      item.getInternetMessageHeaders((res) => resolve(res && res.value ? headerList(res.value) : []));
+    } else resolve([]);
+  });
+}
+
+async function collectBody() {
+  return new Promise((resolve) => {
+    const item = Office.context.mailbox.item;
+    item.body.getAsync(Office.CoercionType.Text, (res) => resolve((res && res.value) || ""));
+  });
+}
+
+async function collectAttachments() {
+  return new Promise((resolve) => {
+    const item = Office.context.mailbox.item;
+    item.getAttachmentsAsync((res) => {
+      const list = (res && res.value) || [];
+      resolve(list.map((a) => ({ name: a.name || "(ohne Name)", type: a.contentType || "" })));
+    });
+  });
+}
+
+function buildMime(headers, body, attachments) {
+  const item = Office.context.mailbox.item;
+  const pick = (name) => {
+    const h = headers.find((x) => x.toLowerCase().startsWith(name.toLowerCase() + ":"));
+    return h ? h.substring(h.indexOf(":") + 1).trim() : "";
+  };
+  const lines = [];
+  lines.push("From: " + (pick("From") || (item.sender ? item.sender.emailAddress : "")));
+  const to = pick("To") || (item.to && item.to.length ? item.to.map((r) => r.emailAddress).join(", ") : "");
+  if (to) lines.push("To: " + to);
+  lines.push("Subject: " + (pick("Subject") || item.subject || ""));
+  lines.push("Date: " + (pick("Date") || new Date().toUTCString()));
+  headers.forEach((h) => {
+    const n = h.split(":")[0].toLowerCase();
+    if (!["from", "to", "subject", "date"].includes(n)) lines.push(h);
+  });
+  if (attachments.length) {
+    lines.push("X-MailCheckAI-Attachments: " + attachments.map((a) => a.name).join(", "));
+  }
+  lines.push("X-MailCheckAI-Source: outlook-addin");
+  lines.push("MIME-Version: 1.0");
+  lines.push("Content-Type: text/plain; charset=\"utf-8\"");
+  lines.push("Content-Transfer-Encoding: 8bit");
+  lines.push("");
+  lines.push(body);
+  return lines.join("\r\n");
+}
+
+// ---- Analyse -----------------------------------------------------------
+
+async function analyze() {
+  $("btnCheck").disabled = true;
+  setStatus("Mail wird gelesen ...");
+  try {
+    const [headers, body, attachments] = await Promise.all([
+      collectHeaders(), collectBody(), collectAttachments()
+    ]);
+    const mime = buildMime(headers, body, attachments);
+    setStatus("Lokale Analyse (127.0.0.1:8478) ...");
+    const resp = await fetch(API, { method: "POST", body: mime });
+    if (!resp.ok) {
+      const txt = await resp.text();
+      throw new Error("Server antwortete mit " + resp.status + ": " + txt.slice(0, 200));
+    }
+    const result = await resp.json();
+    render(result);
+    setStatus("Fertig – Score " + result.score + "/100.");
+  } catch (err) {
+    showError("Analyse fehlgeschlagen: " + err.message +
+      " – Läuft die MailCheckAI-App? (Die Loopback-API lauscht auf 127.0.0.1:8478)");
+    setStatus("Fehler.");
+  } finally {
+    $("btnCheck").disabled = false;
+  }
+}
+
+$("btnCheck").addEventListener("click", analyze);
+
+Office.onReady((info) => {
+  if (info.host === Office.HostType.Outlook) {
+    analyze();
+  } else {
+    showError("Dieses Add-in läuft nur in Outlook (Mailbox-Kontext).");
+  }
+});
+</script>
+</body>
+</html>

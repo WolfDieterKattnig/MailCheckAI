@@ -1,0 +1,166 @@
+<Window x:Class="MailCheckAI.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Einstellungen – MailCheckAI"
+        Height="640" Width="560" WindowStartupLocation="CenterOwner"
+        Background="{StaticResource BgDark}" ResizeMode="NoResize">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <!-- KI / LLM -->
+                <Border Background="{StaticResource BgPanel}" CornerRadius="10" Padding="16" Margin="0,0,0,12">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                            <TextBlock Text="&#xE730;" FontFamily="Segoe MDL2 Assets" FontSize="16"
+                                       Foreground="{StaticResource Accent}" Margin="0,0,8,0"/>
+                            <TextBlock Text="KI-Analyse (LLM API)" FontSize="15" FontWeight="SemiBold"/>
+                        </StackPanel>
+                        <CheckBox x:Name="ChkLlmEnabled" Content="KI-Analyse aktivieren (leer = nur lokale Heuristik)" Margin="0,0,0,10"/>
+                        <TextBlock Text="API Endpoint (OpenAI-kompatibel, Chat Completions)" FontSize="12" Foreground="{StaticResource TextDim}"/>
+                        <TextBox x:Name="TxtEndpoint" Margin="0,4,0,10"/>
+                        <TextBlock Text="API Key" FontSize="12" Foreground="{StaticResource TextDim}"/>
+                        <PasswordBox x:Name="PwdApiKey" Margin="0,4,0,10"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="120"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Modell" FontSize="12" Foreground="{StaticResource TextDim}"/>
+                                <TextBox x:Name="TxtModel" Margin="0,4,0,0"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Timeout (Sek.)" FontSize="12" Foreground="{StaticResource TextDim}"/>
+                                <TextBox x:Name="TxtTimeout" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </Grid>
+                        <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                            <Button x:Name="BtnTestLlm" Content="Verbindung testen" Padding="10,4" Click="BtnTestLlm_Click"/>
+                            <TextBlock x:Name="LlmTestResult" FontSize="11" Margin="8,0,0,0" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="420"/>
+                        </StackPanel>
+                        <TextBlock x:Name="LlmInfo" FontSize="11" Foreground="{StaticResource TextDim}" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Mailversand -->
+                <Border Background="{StaticResource BgPanel}" CornerRadius="10" Padding="16" Margin="0,0,0,12">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                            <TextBlock Text="&#xE715;" FontFamily="Segoe MDL2 Assets" FontSize="16"
+                                       Foreground="{StaticResource Accent}" Margin="0,0,8,0"/>
+                            <TextBlock Text="Mailversand (Admin-Benachrichtigung)" FontSize="15" FontWeight="SemiBold"/>
+                        </StackPanel>
+                        <TextBlock Text="Versandart" FontSize="12" Foreground="{StaticResource TextDim}"/>
+                        <ComboBox x:Name="CmbMode" Margin="0,4,0,10">
+                            <ComboBoxItem Content="MAPI / Standard-Client (Outlook) – Empfohlen"/>
+                            <ComboBoxItem Content="Eigener SMTP-Server"/>
+                        </ComboBox>
+                        <TextBlock x:Name="MapiHint" Margin="0,0,0,6" FontSize="12" TextWrapping="Wrap"
+                                   Foreground="{StaticResource TextDim}"
+                                   Text="MAPI sendet über das Outlook-Profil dieses Nutzers. Ist dort kein Konto eingerichtet, oder willst du ein bestimmtes Konto verwenden: unten Konten erkennen und wählen. Die SMTP-Felder werden nur im SMTP-Modus benutzt."/>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <ComboBox x:Name="CmbAccounts" Grid.Column="0" Margin="0,0,8,0"/>
+                            <Button x:Name="BtnLoadAccounts" Grid.Column="1" Content="Outlook-Konten erkennen"
+                                    Padding="10,4" Click="BtnLoadAccounts_Click"/>
+                        </Grid>
+                        <GroupBox Header="SMTP-Einstellungen (nur bei SMTP-Modus)" Foreground="{StaticResource TextMain}"
+                                  BorderBrush="{StaticResource BorderSoft}" Padding="10" Margin="0,0,0,6">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="2*"/>
+                                    <ColumnDefinition Width="100"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <TextBox x:Name="TxtSmtpHost" Grid.Row="0" Grid.Column="0" Margin="0,4" Tag="SMTP Host (z.B. smtp.company.de)"/>
+                                <TextBox x:Name="TxtSmtpPort" Grid.Row="0" Grid.Column="1" Margin="4,4,0,4" Tag="Port"/>
+                                <TextBox x:Name="TxtSmtpUser" Grid.Row="1" Grid.Column="0" Margin="0,4" Tag="Benutzername"/>
+                                <PasswordBox x:Name="PwdSmtpPass" Grid.Row="1" Grid.Column="1" Margin="4,4,0,4"/>
+                                <TextBox x:Name="TxtSmtpFrom" Grid.Row="2" Grid.Column="0" Margin="0,4" Tag="Absenderadresse (From, optional)"/>
+                                <CheckBox x:Name="ChkSmtpSsl" Grid.Row="2" Grid.Column="1" Content="SSL/TLS" VerticalAlignment="Center" Margin="4,4,0,0"/>
+                            </Grid>
+                        </GroupBox>
+                    </StackPanel>
+                </Border>
+
+                <!-- IT-Admin -->
+                <Border Background="{StaticResource BgPanel}" CornerRadius="10" Padding="16" Margin="0,0,0,12">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                            <TextBlock Text="&#xE77B;" FontFamily="Segoe MDL2 Assets" FontSize="16"
+                                       Foreground="{StaticResource Accent}" Margin="0,0,8,0"/>
+                            <TextBlock Text="IT-Administration" FontSize="15" FontWeight="SemiBold"/>
+                        </StackPanel>
+                        <TextBlock Text="Empfaengeradresse für Bedrohungsmeldungen" FontSize="12" Foreground="{StaticResource TextDim}"/>
+                        <TextBox x:Name="TxtAdminRecipient" Margin="0,4,0,10" Tag="it-admin@firma.de"/>
+                        <TextBlock Text="Automatischer Versand (ohne Rückfrage) ab:" FontSize="12" Foreground="{StaticResource TextDim}"/>
+                        <ComboBox x:Name="CmbAutoSendLevel" Margin="0,0,0,6">
+                            <ComboBoxItem Content="Nie – nur manuell senden"/>
+                            <ComboBoxItem Content="Ab geringem Risiko (C / Gelb)"/>
+                            <ComboBoxItem Content="Ab mittlerem Risiko (B / Orange)"/>
+                            <ComboBoxItem Content="Ab hohem Risiko (A / Rot)"/>
+                        </ComboBox>
+                        <CheckBox x:Name="ChkAttachOriginal" Content="Original-Mail als ZIP an die Meldung anhängen" Margin="0,0,0,6"/>
+                        <CheckBox x:Name="ChkAdviseDelete" Content="Nutzer nach der Analyse zum Loeschen auffordern (Kategorie A)" Margin="0,0,0,6"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Schwellenwerte -->
+                <Border Background="{StaticResource BgPanel}" CornerRadius="10" Padding="16">
+                    <StackPanel>
+                        <TextBlock Text="Risiko-Schwellenwerte (Score 0–100)" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Margin="0,0,6,0">
+                                <TextBlock Text="Gelb ab" FontSize="12" Foreground="{StaticResource RiskLow}"/>
+                                <TextBox x:Name="TxtLow" Margin="0,4,0,0"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Margin="3,0,3,0">
+                                <TextBlock Text="Orange ab" FontSize="12" Foreground="{StaticResource RiskMedium}"/>
+                                <TextBox x:Name="TxtMedium" Margin="0,4,0,0"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Margin="6,0,0,0">
+                                <TextBlock Text="Rot ab" FontSize="12" Foreground="{StaticResource RiskHigh}"/>
+                                <TextBox x:Name="TxtHigh" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock FontSize="11" Foreground="{StaticResource TextDim}" Margin="0,8,0,0"
+                                   Text="A/Rot: ab 80 – B/Orange: 40–79 – C/Gelb: 10–39 – D/Gruen: unter 10 (Standard)."/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Buttons -->
+        <Grid Grid.Row="1" Margin="0,14,0,0">
+            <TextBlock x:Name="SaveStatus" FontSize="12" VerticalAlignment="Center" Foreground="{StaticResource RiskNone}"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Style="{StaticResource GhostButton}" Click="BtnCancel_Click" Margin="0,0,8,0"
+                        BorderBrush="{StaticResource BorderSoft}" BorderThickness="1">Abbrechen</Button>
+                <Button Click="BtnSave_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE74E;" FontFamily="Segoe MDL2 Assets" Margin="0,0,8,0"/>
+                        <TextBlock Text="Speichern"/>
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>
